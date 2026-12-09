@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarterly Evaluation App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <h1>Quarterly Employee Evaluation</h1>
+
+        <div class="top-fields">
+
+            <div class="field">
+                <label for="employee">Employee:</label>
+                <select id="employee">
+                    <option value="German">German</option>
+                    <option value="Jarrion">Jarrion</option>
+                    <option value="William">William</option>
+                    <option value="Henry">Henry</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="quarter">Quarter:</label>
+                <select id="quarter">
+                    <option value="Q1">Q1</option>
+                    <option value="Q2">Q2</option>
+                    <option value="Q3">Q3</option>
+                    <option value="Q4">Q4</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="date">Date:</label>
+                <input type="date" id="date">
+            </div>
+
+        </div>
+
+        <h2>Evaluation Criteria</h2>
+
+        <table>
+            <tr>
+                <th>Criteria</th>
+                <th>Score</th>
+            </tr>
+
+            <tr>
+                <td>Positive Attitude</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Productive Teamwork</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Professional Language &amp; Demeanor</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Calm Under Pressure</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Sense of Urgency</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Accuracy of Work</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Effective Communication</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Productivity</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Quality of Work</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+
+            <tr>
+                <td>Dependability</td>
+                <td>
+                    <input type="number" min="1" max="5" class="score">
+                </td>
+            </tr>
+        </table>
+
+        <h2>Comments</h2>
+
+        <textarea id="comments" rows="5"></textarea>
+
+        <div class="actions">
+            <button>Calculate Score</button>
+
+            <p>
+                Overall Score:
+                <span id="overallScore">0.00</span>
+            </p>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
