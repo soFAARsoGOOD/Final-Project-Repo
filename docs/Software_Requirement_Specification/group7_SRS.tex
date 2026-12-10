@@ -1,0 +1,314 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Software Requirements Specification\\[0.5em]
+\large Quarterly Employee Evaluation Application}
+\author{Group 7}
+\date{December 10, 2026}
+
+\begin{document}
+
+%----------------------------------------------------------------
+% COVER PAGE
+%----------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{2.5cm}
+    {\Huge\bfseries Software Requirements Specification\par}
+    \vspace{1cm}
+    {\Large Quarterly Employee Evaluation Application\par}
+    \vspace{3cm}
+    {\Large\textbf{Team Name:} Group 7\par}
+    \vspace{0.6cm}
+    {\large German, Jarrion, William, and Henry\par}
+    \vspace{2cm}
+    {\Large\textbf{Date:} December 10, 2026\par}
+    \vfill
+    {\normalsize Version 1.0\par}
+\end{titlepage}
+
+%----------------------------------------------------------------
+% TABLE OF CONTENTS
+%----------------------------------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------
+% VERSION DESCRIPTION
+%----------------------------------------------------------------
+\section*{Version Description}
+\addcontentsline{toc}{section}{Version Description}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Version} & \textbf{Description of What Was Added} & \textbf{Date Added} \\
+\midrule
+1.0 & Initial release of the document. Describes the first working version of the
+      application: employee, quarter, and date selection; ten evaluation categories
+      scored from 1 to 5; a comments field; and an automatically calculated overall
+      average score. Includes the Introduction, External Interface Requirements,
+      Legal and Ethical Considerations, and Glossary sections. &
+      December 10, 2026 \\
+\bottomrule
+\end{tabularx}
+\caption{Document version history}
+\end{table}
+
+\newpage
+\pagenumbering{arabic}
+
+%----------------------------------------------------------------
+% 1. INTRODUCTION
+%----------------------------------------------------------------
+\section{Introduction}
+
+\subsection{Purpose of the Document}
+This Software Requirements Specification (SRS) describes the requirements of the
+Quarterly Employee Evaluation Application. It records how users will interact with the
+software, how the software communicates with other systems, and which legal and ethical
+issues the team must consider. The document reflects the current, basic working version
+of the application and serves as the baseline for future development and design work.
+
+\subsection{Intended Audience}
+This document is intended for:
+\begin{itemize}[nosep]
+    \item \textbf{Group 7 team members}, who develop and maintain the application from the
+          shared GitHub repository.
+    \item \textbf{The course instructor and graders}, who review the requirements.
+    \item \textbf{Future contributors}, who need to understand the current scope and
+          limitations before extending the software.
+\end{itemize}
+
+\subsection{Overview of the Software}
+The Quarterly Employee Evaluation Application is a web-based form used to evaluate an
+employee's performance once per quarter. For the class version, the four team members
+(German, Jarrion, William, and Henry) are used as sample employees. The application is
+built with HTML, CSS, and JavaScript, and the source code is shared through the team's
+GitHub repository so that every member can pull the code and work from it.
+
+Each evaluation consists of the following:
+\begin{itemize}[nosep]
+    \item Employee selection
+    \item Quarter selection (Q1 through Q4)
+    \item Evaluation date
+    \item Ten evaluation categories, each scored from 1 to 5
+    \item A free-text comments field
+    \item An automatically calculated overall score (the average of the ten category scores)
+\end{itemize}
+
+The ten evaluation categories are: Positive Attitude, Productive Teamwork, Professional
+Language \& Demeanor, Calm Under Pressure, Sense of Urgency, Accuracy of Work, Effective
+Communication, Productivity, Quality of Work, and Dependability.
+
+\paragraph{Current scope and limitations.} The current version is the evaluation form and
+score calculation only. It does not save evaluation history, so entered data is not kept
+once the page is closed or refreshed. The application also has no user accounts or login.
+
+\paragraph{Source files.} The application consists of three files:
+\begin{itemize}[nosep]
+    \item \texttt{index.html}: page structure and form fields
+    \item \texttt{style.css}: visual layout and styling
+    \item \texttt{script.js}: score validation and calculation logic
+\end{itemize}
+
+%----------------------------------------------------------------
+% 2. EXTERNAL INTERFACE REQUIREMENTS
+%----------------------------------------------------------------
+\section{External Interface Requirements}
+
+\subsection{User Interface}
+Users interact with the application through a single web page displayed in a standard
+web browser. The page is a centered card with a blue title banner reading
+``Quarterly Employee Evaluation'' and is organized into the sections below.
+
+\subsubsection{Header Fields}
+Three fields appear side by side at the top of the form:
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Field} & \textbf{Control} & \textbf{Description} \\
+\midrule
+Employee & Drop-down list & Select one of the four sample employees: German, Jarrion,
+                            William, or Henry. \\
+Quarter  & Drop-down list & Select Q1, Q2, Q3, or Q4. \\
+Date     & Date picker    & Select the date of the evaluation. \\
+\bottomrule
+\end{tabularx}
+\caption{Header fields}
+\end{table}
+
+\subsubsection{Evaluation Criteria Table}
+A two-column table lists the ten evaluation categories in the left column. Each row has a
+numeric input in the right column in which the evaluator enters a whole-number score from
+1 (lowest) to 5 (highest). The input restricts entry to the range 1--5 through the HTML
+\texttt{min} and \texttt{max} attributes. The categories are:
+
+\begin{enumerate}[nosep]
+    \item Positive Attitude
+    \item Productive Teamwork
+    \item Professional Language \& Demeanor
+    \item Calm Under Pressure
+    \item Sense of Urgency
+    \item Accuracy of Work
+    \item Effective Communication
+    \item Productivity
+    \item Quality of Work
+    \item Dependability
+\end{enumerate}
+
+\subsubsection{Comments}
+A multi-line text box allows the evaluator to enter written feedback. Comments are
+optional and are not used in the score calculation.
+
+\subsubsection{Score Calculation}
+A ``Calculate Score'' button sits at the bottom of the form beside the label
+``Overall Score'', which initially displays \texttt{0.00}. The interaction works as follows:
+
+\begin{enumerate}[nosep]
+    \item The evaluator enters a score from 1 to 5 in all ten categories.
+    \item The evaluator clicks \textbf{Calculate Score}.
+    \item If all ten scores are valid, the application computes their average and displays
+          it with two decimal places (for example, \texttt{4.20}).
+    \item If any score is empty or outside the range 1--5, the application displays an alert
+          reading ``Please enter a score from 1 to 5 for every category'', and the overall
+          score is not updated.
+\end{enumerate}
+
+\subsubsection{Interface Requirements}
+\begin{itemize}[nosep]
+    \item The interface shall be usable with a keyboard and mouse in a desktop browser.
+    \item Every input shall have a visible label or row heading identifying its purpose.
+    \item The layout shall remain readable at typical desktop window sizes.
+    \item Error feedback shall state clearly what the user must correct.
+\end{itemize}
+
+\subsection{Software Interfaces}
+The current version is a self-contained, client-side application. It does not communicate
+with a server, database, or external API\@. All processing takes place in the user's
+browser.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} X@{}}
+\toprule
+\textbf{Interface} & \textbf{Description} \\
+\midrule
+Web browser & The application runs in any modern browser that supports HTML5, CSS3, and
+              JavaScript. No installation is required; the user opens \texttt{index.html}. \\
+Document Object Model (DOM) API & \texttt{script.js} uses the browser's DOM API to read
+              the score inputs, listen for the button click, display the result, and show
+              the alert message. \\
+GitHub repository & Team members use Git and GitHub to share and version the source files
+              (\texttt{index.html}, \texttt{style.css}, \texttt{script.js}). This is a
+              development-time interface, not a runtime one. \\
+External APIs / databases & None in the current version. \\
+\bottomrule
+\end{tabularx}
+\caption{Software interfaces}
+\end{table}
+
+\paragraph{Planned interfaces.} Because the application does not yet save evaluation
+history, a future version will need a storage interface. Possible options include the
+browser's local storage or a back-end service with a database. The choice will be made
+when persistence requirements are added to this document.
+
+%----------------------------------------------------------------
+% 3. LEGAL AND ETHICAL CONSIDERATIONS
+%----------------------------------------------------------------
+\section{Legal and Ethical Considerations}
+
+\subsection{Data Storage and Privacy Considerations}
+\paragraph{Current version.} The application does not store, transmit, or log any data.
+Employee names, dates, scores, and comments exist only in the browser page while it is
+open and are discarded when the page is closed or refreshed. The four employee names are
+sample data for the class project.
+
+\paragraph{Future versions.} Once evaluation history is saved, the application will handle
+personally identifiable information (PII) and sensitive performance data. The team should
+plan for the following:
+\begin{itemize}[nosep]
+    \item \textbf{Data minimization:} store only what is needed (employee, quarter, date,
+          scores, and comments).
+    \item \textbf{Access control:} limit access to evaluations to authorized evaluators and
+          the employee concerned, which will require user authentication.
+    \item \textbf{Secure storage and transmission:} protect stored records and use encrypted
+          connections if a server is introduced.
+    \item \textbf{Retention and deletion:} define how long evaluations are kept and how they
+          are deleted.
+    \item \textbf{Free-text comments:} warn evaluators not to enter unnecessary sensitive
+          personal information, since comments are unstructured.
+\end{itemize}
+
+\subsection{Legal and Ethical Issues}
+\paragraph{User consent.} If the application is used with real employees, they should be
+told that evaluations are recorded, what data is collected, who can see it, and how long
+it is kept. In the class version, the four team members are the sample employees and have
+agreed to be used as such.
+
+\paragraph{Data protection laws.} Depending on where and how the application is deployed,
+laws and regulations such as the General Data Protection Regulation (GDPR), the California
+Consumer Privacy Act (CCPA), and the Family Educational Rights and Privacy Act (FERPA)
+may apply to the data. Organizations using employee evaluations may also have internal
+Human Resources (HR) policies and employment laws to follow. The team is not providing
+legal advice; any real-world deployment should be reviewed against the rules that apply.
+
+\paragraph{Fairness and bias.} Performance evaluations affect people's careers, so
+evaluators should apply the 1--5 scale consistently. Several categories, such as Positive
+Attitude and Professional Language \& Demeanor, are subjective and open to personal bias.
+The application only calculates an average and should not be treated as the sole basis for
+decisions about an employee.
+
+\paragraph{Transparency of scoring.} The overall score is a simple, unweighted average of
+the ten categories, and the application shall present it as such. Employees should be able
+to see how their score was calculated.
+
+\paragraph{Responsible use.} Evaluators should keep comments professional, factual, and
+tied to observed work behavior.
+
+%----------------------------------------------------------------
+% 4. GLOSSARY
+%----------------------------------------------------------------
+\section{Glossary}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Acronym} & \textbf{Meaning} \\
+\midrule
+API   & Application Programming Interface \\
+CCPA  & California Consumer Privacy Act \\
+CSS   & Cascading Style Sheets \\
+DOM   & Document Object Model \\
+FERPA & Family Educational Rights and Privacy Act \\
+GDPR  & General Data Protection Regulation \\
+HR    & Human Resources \\
+HTML  & HyperText Markup Language \\
+PII   & Personally Identifiable Information \\
+SRS   & Software Requirements Specification \\
+\bottomrule
+\end{tabularx}
+\caption{Acronyms used in this document}
+\end{table}
+
+\end{document}
