@@ -110,9 +110,11 @@ This Software Design Document (SDD) describes how the Quarterly Employee Evaluat
 Application is built. Where the companion Software Requirements Specification (SRS)
 states \emph{what} the application must do, this document explains \emph{how} it does
 it: the overall architecture, the role of each source file, the flow of data from the
-user's input to the displayed score, and the planned design for storing evaluations in
-future versions. It reflects the current, basic working version of the application
-(Snapshot 1) and is the reference for future design and development work.
+user's input to the displayed score, and how the implementation evolved across three
+snapshots. Snapshot 1 provides the evaluation form and calculation; Snapshot 2 adds
+browser-local evaluation history; Snapshot 3 adds prototype sign-in and role-specific
+views. This document describes the current Snapshot 3 implementation and identifies
+its limitations and possible future improvements.
 
 \subsection{Intended Audience}
 This document is intended for:
@@ -120,33 +122,40 @@ This document is intended for:
     \item \textbf{Group 7 team members}, who implement and maintain the application from
           the shared GitHub repository and need a common picture of its structure.
     \item \textbf{The course instructor and graders}, who review the design.
-    \item \textbf{Future contributors}, who need to understand how the existing components
-          fit together before adding features such as saved evaluation history.
+    \item \textbf{Future contributors}, who need to understand how the current components
+          fit together and how to replace prototype storage and sign-in with production
+          services.
 \end{itemize}
 
 \subsection{Overview of the System}
-The Quarterly Employee Evaluation Application is a web-based form used to evaluate an
-employee's performance once per quarter. An evaluator selects an employee, a quarter
-(Q1--Q4), and a date; scores the employee from 1 to 5 in ten categories; optionally
-writes comments; and clicks a button to calculate the overall score, which is the
-average of the ten category scores. For the class version, the four team members
-(German, Jarrion, William, and Henry) are the sample employees.
+The Quarterly Employee Evaluation Application is a browser-based evaluation tool.
+An administrator selects an employee, a quarter (Q1--Q4), and a date; enters a score
+from 1 to 5 in each of ten categories; optionally writes comments; and calculates the
+unweighted average. The four sample employees are German, Jarrion, William, and Henry.
 
-The system is a static, client-side web application written in HTML, CSS, and
-JavaScript. It runs entirely inside the user's web browser and has no server, database,
-or user accounts in the current version. The source code is versioned in the team's
-GitHub repository.
+The application is made of static HTML, CSS, and JavaScript files and has no server or
+database. In Snapshot 1, the form only calculated a score. Snapshot 2 added
+\texttt{localStorage} persistence, an employee-specific latest score, and quarterly
+history for the current and previous three quarters. Snapshot 3 added a sign-in page
+and client-side role views: the administrator uses the evaluation form and employee
+selector, while each employee is directed to their own score and comment history.
+The current prototype stores evaluation records in browser \texttt{localStorage} and
+the signed-in demo role in \texttt{sessionStorage}. Neither storage nor role checks
+provide real access control. The source is versioned in the team's GitHub repository.
 
 \paragraph{Design goals.}
 \begin{itemize}[nosep]
-    \item \textbf{Simplicity:} three plain files with no frameworks, build tools, or
+    \item \textbf{Simplicity:} static files with no frameworks, build tools, or
           dependencies, so any team member can open and run the application.
     \item \textbf{Separation of concerns:} structure (HTML), presentation (CSS), and
           behavior (JavaScript) are kept in separate files.
     \item \textbf{Correct scoring:} the overall score is calculated only when all ten
           scores are valid, and is presented as an unweighted average.
-    \item \textbf{Extensibility:} the design leaves a clear place to add a storage layer
-          when evaluation history is required.
+    \item \textbf{Demonstration history:} browser storage retains evaluations on one
+          browser, without implying shared or secure storage.
+    \item \textbf{Role-based presentation:} the prototype routes administrators and
+          employees to different pages, while documenting that client-side checks are
+          not security controls.
 \end{itemize}
 
 %----------------------------------------------------------------
@@ -155,58 +164,73 @@ GitHub repository.
 \section{System Architecture}
 
 \subsection{Architectural Overview}
-The application follows a single-tier, client-side architecture. The user's browser
-downloads (or opens locally) three static files and does all the work itself.
-Figure~\ref{fig:architecture} shows the components and how they relate.
+The application follows a single-tier, client-side architecture. The browser opens
+the sign-in, evaluation, and history pages and runs the JavaScript that controls
+navigation, scoring, and rendering. Evaluations are stored in \texttt{localStorage};
+the prototype role is stored in \texttt{sessionStorage}. Figure~\ref{fig:architecture}
+shows the current Snapshot 3 components and their data flow.
 
 \begin{figure}[h!]
 \centering
 \begin{tikzpicture}[node distance=0.6cm and 0.8cm]
-    % Browser container
-    \node[box, minimum width=3.6cm] (html) {\texttt{index.html}\\Structure};
-    \node[box, minimum width=3.6cm, right=of html] (css) {\texttt{style.css}\\Presentation};
-    \node[box, minimum width=3.6cm, right=of css] (js) {\texttt{script.js}\\Behavior};
-    \node[box, minimum width=12.4cm, below=1.2cm of css, fill=green!6] (dom)
-        {Document Object Model (DOM) --- the live page the user sees};
-    \draw[arrow] (html) -- node[left, font=\scriptsize]{builds} (dom.north -| html);
-    \draw[arrow] (css)  -- node[left, font=\scriptsize]{styles} (dom.north -| css);
-    \draw[arrow, <->] (js) -- node[left, font=\scriptsize]{reads / updates} (dom.north -| js);
+    \node[box, minimum width=4.2cm] (html)
+        {HTML pages\\\texttt{login.html}, \texttt{index.html}, \texttt{history.html}};
+    \node[box, minimum width=3.6cm, right=of html] (css)
+        {\texttt{style.css}\\Presentation};
+    \node[box, minimum width=5.0cm, below=of html] (js)
+        {JavaScript\\\texttt{auth.js}, \texttt{login.js}, \texttt{script.js}, \texttt{history.js}};
+    \node[box, minimum width=4.3cm, right=of js, fill=green!6] (dom)
+        {Document Object Model\\(the active page)};
+    \node[box, minimum width=5.0cm, below=of js, fill=yellow!10] (storage)
+        {Browser storage\\\texttt{localStorage}: evaluations\\
+         \texttt{sessionStorage}: demo role};
+    \draw[arrow] (html) -- node[left, font=\scriptsize]{builds} (dom.west |- html);
+    \draw[arrow] (css) -- node[right, font=\scriptsize]{styles} (dom.north);
+    \draw[arrow, <->] (js) -- node[above, font=\scriptsize]{reads / updates} (dom);
+    \draw[arrow, <->] (js) -- node[left, font=\scriptsize]{reads / writes} (storage);
     \node[draw=gray, dashed, rounded corners, inner sep=10pt,
-          fit=(html)(css)(js)(dom), label={[font=\small\bfseries]above:Web Browser (client side)}] (browser) {};
+          fit=(html)(css)(js)(dom)(storage),
+          label={[font=\small\bfseries]above:Web Browser (client side)}] (browser) {};
     \node[box, below=1.0cm of browser, fill=gray!10, minimum width=6cm] (gh)
         {GitHub repository\\(development time only)};
     \draw[arrow, dashed] (gh) -- node[right, font=\scriptsize]{team pulls source files} (browser);
 \end{tikzpicture}
-\caption{Component architecture of the current version}
+\caption{Client-side architecture of Snapshot 3; no server or database is present}
 \label{fig:architecture}
 \end{figure}
 
 \subsection{Workflow of the System}
-The workflow below describes one evaluation from start to finish.
-Figure~\ref{fig:workflow} shows the same steps as a flowchart.
+The workflow below describes sign-in, evaluation, persistence, and history.
+Figure~\ref{fig:workflow} shows the evaluation-calculation portion after an
+administrator has opened the form.
 
 \begin{enumerate}[nosep]
-    \item The user opens \texttt{index.html} in a web browser. The browser builds the
-          page from the HTML and applies the styles in \texttt{style.css}. The Overall
-          Score label shows \texttt{0.00}.
-    \item \texttt{script.js}, loaded at the end of the page body, looks up the
-          \textbf{Calculate Score} button, the ten inputs with class \texttt{score}, and
-          the \texttt{overallScore} element, then attaches a click event listener to the
-          button.
-    \item The evaluator selects an employee, a quarter, and a date.
-    \item The evaluator enters a whole-number score from 1 to 5 for each of the ten
-          categories and may type comments.
-    \item The evaluator clicks \textbf{Calculate Score}.
+    \item A user opens \texttt{login.html} and enters a recognized username and a
+          non-empty password. The prototype does not verify the password.
+    \item \texttt{login.js} assigns the admin role to the admin username or the employee
+          role to a recognized employee name. \texttt{auth.js} stores this demo session
+          in \texttt{sessionStorage}. Admin is routed to \texttt{index.html}; employees
+          are routed to \texttt{history.html}.
+    \item The administrator selects an employee, quarter, and date, enters ten scores
+          from 1 to 5, and may enter comments.
+    \item The administrator clicks \textbf{Calculate Score}.
     \item The script reads each of the ten score inputs and converts its value with
           \texttt{Number()}. An empty input becomes 0. Every value from 1 to 5 is added to
           a running total and increases a counter of valid scores.
     \item If the number of valid scores equals the number of inputs (10), the script
           divides the total by the count and writes the result to the Overall Score
           label with \texttt{toFixed(2)} (for example, \texttt{4.20}).
+    \item The evaluation, including employee, quarter, year, date, average, comments,
+          and save timestamp, is appended to the
+          \texttt{employeeQuarterlyScores} array in \texttt{localStorage}. The
+          administrator's page refreshes the selected employee's latest score.
     \item Otherwise the script shows the alert ``Please enter a score from 1 to 5 for
           every category.''\ and the Overall Score is not changed.
-    \item The evaluator may change any score and recalculate. When the page is closed or
-          refreshed, all entered data is discarded.
+    \item The history page shows the current quarter and prior three quarters. An
+          administrator can select an employee; an employee sees only their own
+          records in the normal interface, including comments.
+    \item Signing out removes the demo session. Since these checks are client-side,
+          they do not prevent a user from inspecting or changing browser storage.
 \end{enumerate}
 
 \begin{figure}[h!]
@@ -228,15 +252,15 @@ Figure~\ref{fig:workflow} shows the same steps as a flowchart.
     \draw[arrow] (valid) -- node[above, font=\small]{No} (alert);
     \draw[arrow] (alert.north) |- node[pos=0.25, right, font=\scriptsize]{user corrects} (fill.east);
 \end{tikzpicture}
-\caption{Workflow of one evaluation}
+\caption{Score-calculation workflow}
 \label{fig:workflow}
 \end{figure}
 
 \subsection{Breakdown of Components}
 
 \subsubsection{Client-Side Components}
-All functionality in the current version is client side. Table~\ref{tab:components}
-summarizes each file's responsibility.
+All application functionality in the current version is client side.
+Table~\ref{tab:components} summarizes each file's responsibility.
 
 \begin{table}[h!]
 \centering
@@ -245,25 +269,31 @@ summarizes each file's responsibility.
 \toprule
 \textbf{Component} & \textbf{Layer} & \textbf{Responsibilities} \\
 \midrule
+\texttt{login.html} & Structure &
+    Provides the prototype username and password sign-in form and explains that
+    passwords are not validated. \\
 \texttt{index.html} & Structure &
-    Defines the page inside a \texttt{div.app} container: the \texttt{h1} title
-    banner, the \texttt{div.top-fields} row holding three \texttt{div.field} blocks
-    (Employee and Quarter \texttt{select} lists and a Date input), the two-column
-    evaluation \texttt{table} with ten numeric inputs (\texttt{type="number"},
-    \texttt{min="1"}, \texttt{max="5"}, class \texttt{score}), the comments
-    \texttt{textarea}, and a \texttt{div.actions} block with the \textbf{Calculate Score}
-    button and the \texttt{overallScore} span. Links \texttt{style.css} in the head and
-    loads \texttt{script.js} at the end of the body. \\
+    Provides the administrator evaluation form with employee, quarter, and date
+    selectors, ten numeric score inputs, a comments field, calculated score display,
+    and links to history and sign-out. \\
+\texttt{history.html} & Structure &
+    Provides quarterly history. Administrators can select an employee; the employee
+    view is fixed to the signed-in employee and includes comments. \\
 \texttt{style.css} & Presentation &
-    Gives the page a light gray-blue background and shows the \texttt{.app} container
-    as a centered white card (maximum width 950\,px) with a blue (\texttt{\#1769aa})
-    title banner. Places the three header fields side by side, formats the table
-    headings and cells, and styles the inputs, text area, button, and score display.
-    Contains no logic. \\
+    Provides shared layouts and styles for the sign-in form, evaluation form, and
+    history tables. Contains no application logic. \\
+\texttt{auth.js} & Behavior &
+    Reads the prototype session, redirects pages by role, and signs the user out.
+    Role checks are client-side only. \\
+\texttt{login.js} & Behavior &
+    Maps the admin username and known employee usernames to prototype roles. It
+    requires a non-empty password field but does not validate or store passwords. \\
 \texttt{script.js} & Behavior &
-    Listens for the button click, reads the ten score inputs, counts and adds the
-    valid ones, calculates the average, updates the Overall Score, and shows the alert
-    when any score is missing or out of range. \\
+    Validates and averages the ten scores, saves evaluation records and comments in
+    \texttt{localStorage}, and updates the selected employee's latest score. \\
+\texttt{history.js} & Behavior &
+    Shows the current and previous three quarters, selecting the latest saved record
+    for each quarter and limiting the employee interface to its signed-in username. \\
 \bottomrule
 \end{tabularx}
 \caption{Client-side components}
@@ -285,48 +315,26 @@ elements in \texttt{index.html} that have identifiers or are looked up by the sc
 \texttt{\#date}     & \texttt{input type="date"} & Evaluation date \\
 \texttt{.score} (10 inputs) & \texttt{input type="number"} & Category scores; read by \texttt{script.js} \\
 \texttt{\#comments} & \texttt{textarea} & Written feedback \\
-\texttt{button} (first on page) & \texttt{button} & \textbf{Calculate Score}; the script attaches its click listener here \\
+\texttt{\#calculateScore} & \texttt{button} & Calculates and saves the evaluation \\
 \texttt{\#overallScore} & \texttt{span} & Shows the result; starts at \texttt{0.00} \\
+\texttt{\#lastScore} & \texttt{strong} & Shows the selected employee's most recently saved score \\
 \bottomrule
 \end{tabularx}
 \caption{Page elements and identifiers}
 \label{tab:elements}
 \end{table}
 
-\paragraph{Logic in \texttt{script.js}.} The complete script is short enough to
-reproduce here:
-
-\begin{verbatim}
-const button = document.querySelector("button");
-const scoreInputs = document.querySelectorAll(".score");
-const overallScore = document.getElementById("overallScore");
-
-button.addEventListener("click", function () {
-    let total = 0;
-    let count = 0;
-
-    scoreInputs.forEach(function (input) {
-        const value = Number(input.value);
-        if (value >= 1 && value <= 5) {
-            total += value;
-            count++;
-        }
-    });
-
-    if (count === scoreInputs.length) {
-        const average = total / count;
-        overallScore.textContent = average.toFixed(2);
-    } else {
-        alert("Please enter a score from 1 to 5 for every category.");
-    }
-});
-\end{verbatim}
+\paragraph{Client-side logic.}
+\texttt{login.js} and \texttt{auth.js} implement prototype role selection and
+page routing. \texttt{script.js} validates the score inputs, computes the average,
+and saves the evaluation record. \texttt{history.js} computes the four-quarter
+window and renders the latest matching record for each quarter. All these checks
+and data operations run in the user's browser.
 
 \paragraph{Design notes.}
 \begin{itemize}[nosep]
-    \item The three DOM lookups run once when the script loads. This works because the
-          script tag is placed after the form at the end of the body, so the elements
-          already exist.
+    \item Page scripts that access form elements load after the page markup, so those
+          elements exist when the scripts initialize.
     \item Validation and calculation happen in one pass: each value from 1 to 5 is
           added to \texttt{total} and counted. If the count is less than the number of
           inputs, at least one score is missing or out of range.
@@ -340,27 +348,31 @@ button.addEventListener("click", function () {
 
 \paragraph{Known limitations of the current version.}
 \begin{itemize}[nosep]
-    \item \textbf{Decimal scores are accepted.} The check tests only the range, so a
-          value such as \texttt{3.5} is counted, even though the SRS describes whole-number
-          scores. A future fix is to also require \texttt{Number.isInteger(value)}.
-    \item \textbf{Header fields and comments are not used by the script.} Employee,
-          Quarter, Date, and Comments are collected on the page but not read or
-          validated, so the date may be left empty. They will be needed once
-          evaluations are saved.
+    \item \textbf{Decimal scores are accepted.} The check tests the range but does not
+          require integer values.
+    \item \textbf{Quarter and date are independent inputs.} The selected quarter is
+          not checked against the month in the date field.
+    \item \textbf{Prototype authentication is not security.} Passwords are not
+          validated, and browser-side roles can be bypassed.
+    \item \textbf{Browser-only persistence.} Records are not shared across browsers
+          or devices and can be read, edited, or removed by the user.
     \item \textbf{Default selections.} The Employee and Quarter lists start on German
           and Q1, so an evaluator who forgets to change them still gets a result.
 \end{itemize}
 
 \subsubsection{Server-Side Components}
-There are no server-side components in the current version. The application does not
-send or receive data over the network, and it does not call any external API\@. It can
-be run by opening \texttt{index.html} directly from the file system or by serving the
-three files from any static web host.
+There are no server-side components in any of the three snapshots. The application
+does not call an external API. It can be run by opening \texttt{login.html} from the
+file system or by serving the static files from a web host.
 
 \subsubsection{Data Storage Component}
-There is no data storage in the current version. All values live only in the DOM while
-the page is open. Section~\ref{sec:database} describes the proposed storage design for
-a future version.
+Snapshot 2 and later save evaluation records as JSON in the browser's
+\texttt{localStorage} under \texttt{employeeQuarterlyScores}. Records include the
+employee, quarter, year, evaluation date, average score, comments, and save timestamp.
+The prototype user's username and role are held in \texttt{sessionStorage} under
+\texttt{employeeScoreDemoUser}. This storage is local to the browser and is not
+protected by server-side authorization. Section~\ref{sec:database} describes a
+relational database as a possible future replacement.
 
 \subsubsection{Development Tools}
 \begin{itemize}[nosep]
@@ -374,20 +386,19 @@ a future version.
 \end{itemize}
 
 \subsection{Future Architecture}
-When saved evaluation history and user accounts are added, the architecture is expected
-to grow into a three-tier design:
+The current snapshots demonstrate saved history and role-specific pages in the browser.
+For production use, browser storage and prototype role routing should be replaced by a
+three-tier design:
 \begin{itemize}[nosep]
-    \item \textbf{Client tier:} the existing HTML, CSS, and JavaScript, extended with
-          pages for logging in and viewing past evaluations.
+    \item \textbf{Client tier:} the existing HTML, CSS, and JavaScript pages.
     \item \textbf{Application tier:} a back-end service that authenticates users,
           enforces access control, and exposes an API for saving and retrieving
           evaluations over an encrypted (HTTPS) connection.
     \item \textbf{Data tier:} a relational database using the schema proposed in
           Section~\ref{sec:database}.
 \end{itemize}
-A simpler intermediate step is to save evaluations in the browser's local storage. This
-needs no server but keeps data only on one computer and offers no access control, so it
-is suitable for demonstration only.
+The existing \texttt{localStorage} implementation is a demonstration-only step: it
+keeps records in one browser and offers no access control.
 
 %----------------------------------------------------------------
 % 3. USER INTERFACE
@@ -395,28 +406,28 @@ is suitable for demonstration only.
 \section{User Interface}
 
 \subsection{Layout}
-The application is a single web page displayed as a centered card with a blue title
-banner reading ``Quarterly Employee Evaluation''. From top to bottom the card contains:
+The application has three pages, each displayed as a centered card with shared styling:
 \begin{enumerate}[nosep]
-    \item \textbf{Header fields:} Employee (drop-down: German, Jarrion, William, Henry),
-          Quarter (drop-down: Q1--Q4), and Date (date picker), placed side by side.
-    \item \textbf{Evaluation criteria table:} ten rows, each with a category name on the
-          left and a numeric score input (1--5) on the right.
-    \item \textbf{Comments:} a multi-line text box for optional written feedback.
-    \item \textbf{Score area:} the \textbf{Calculate Score} button and the Overall Score
-          label, which starts at \texttt{0.00}.
+    \item \textbf{Sign-in page:} username and password fields, with a clear prototype
+          warning that passwords are not validated.
+    \item \textbf{Administrator evaluation page:} employee, quarter, and date
+          selectors; ten score inputs; comments; the Calculate Score button; latest
+          score display; and a link to quarterly history.
+    \item \textbf{Quarterly history page:} four quarter rows with evaluation date,
+          score, and comments. Administrators can select an employee; employees see
+          their own account's rows in the normal interface.
 \end{enumerate}
 
 \subsection{How to Use the System}
 \begin{enumerate}[nosep]
     \item Get the source files by cloning or pulling the team's GitHub repository:
           \url{https://github.com/soFAARsoGOOD/Final-Project-Repo}
-    \item Open \texttt{index.html} in a modern web browser (no installation is needed).
-    \item Choose the employee being evaluated from the \textbf{Employee} list.
-    \item Choose the evaluation period from the \textbf{Quarter} list.
-    \item Pick the evaluation date with the \textbf{Date} picker.
-    \item For each of the ten categories, enter a whole number from 1 (lowest) to 5
-          (highest):
+    \item Open \texttt{login.html} in a modern web browser (no installation is needed).
+    \item Enter \texttt{admin} or an employee name (German, Jarrion, William, or Henry)
+          as the username, and enter any non-empty value in the password field.
+          Passwords are not checked.
+    \item For an administrator, choose the employee, quarter, and evaluation date.
+    \item For each of the ten categories, enter a score from 1 (lowest) to 5 (highest):
           \begin{itemize}[nosep]
               \item Positive Attitude
               \item Productive Teamwork
@@ -430,15 +441,17 @@ banner reading ``Quarterly Employee Evaluation''. From top to bottom the card co
               \item Dependability
           \end{itemize}
     \item Optionally, type professional, factual feedback in the \textbf{Comments} box.
-          Comments do not affect the score.
+          Comments do not affect the score but are saved with the evaluation.
     \item Click \textbf{Calculate Score}. The Overall Score shows the average of the ten
-          scores with two decimal places.
+          scores with two decimal places, and the evaluation is saved in this browser.
     \item If an alert appears, check that every category has a score from 1 to 5, correct
           it, and click \textbf{Calculate Score} again.
+    \item Use the history link to view the current and previous three quarters. An
+          employee sign-in goes directly to that employee's history.
 \end{enumerate}
 
-\paragraph{Note.} The current version does not save evaluations. Record the result
-elsewhere before closing or refreshing the page.
+\paragraph{Note.} Evaluations are stored only in this browser. The prototype sign-in
+does not protect them; do not enter confidential employee data.
 
 \paragraph{Example.} Scores of 5, 4, 4, 5, 3, 4, 5, 4, 4, and 4 add up to 42, so the
 Overall Score displayed is $42 \div 10 = \texttt{4.20}$.
@@ -446,13 +459,15 @@ Overall Score displayed is $42 \div 10 = \texttt{4.20}$.
 \subsection{Database Design and Explanation}
 \label{sec:database}
 
-\paragraph{Current version.} The current version has no database. Nothing is stored
-after the page is closed, as stated in the SRS.
+\paragraph{Current implementation.} The application has no server-side database.
+Snapshots 2 and 3 store evaluation records in browser \texttt{localStorage}; the data
+persists in that browser but is not shared or secure. Snapshot 1 kept values only in
+the open page.
 
-\paragraph{Proposed design.} To support saved evaluation history in a future version,
-the team proposes the relational schema below. It follows the data-minimization
-guideline in the SRS by storing only the employee, quarter, date, scores, and comments,
-plus the evaluator needed for access control.
+\paragraph{Proposed design.} To support shared history and real server-enforced
+authorization in a future version, the team proposes the relational schema below. It
+stores the employee, quarter, date, scores, and comments, plus the evaluator needed for
+access control.
 
 \begin{table}[h!]
 \centering
