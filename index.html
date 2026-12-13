@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quarterly Evaluation App</title>
     <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+    <script>requireRole("admin");</script>
 </head>
 
 <body>
@@ -41,6 +43,11 @@
             </div>
 
         </div>
+
+        <nav class="page-nav" aria-label="Employee pages">
+            <a href="history.html">View quarterly score history</a>
+            <button type="button" class="logout">Sign out</button>
+        </nav>
 
         <h2>Evaluation Criteria</h2>
 
@@ -126,11 +133,15 @@
         <textarea id="comments" rows="5"></textarea>
 
         <div class="actions">
-            <button>Calculate Score</button>
+            <button id="calculateScore">Calculate Score</button>
 
             <p>
                 Overall Score:
                 <span id="overallScore">0.00</span>
+            </p>
+            <p class="last-score">
+                Last score given to <span id="lastScoreEmployee">German</span>:
+                <strong id="lastScore">No score yet</strong>
             </p>
         </div>
 

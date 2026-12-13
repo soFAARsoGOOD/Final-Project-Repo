@@ -27,7 +27,7 @@
 \title{Software Design Document\\[0.5em]
 \large Quarterly Employee Evaluation Application}
 \author{Group 7}
-\date{December 10, 2026}
+\date{December 13, 2026}
 
 \emergencystretch=3em
 
@@ -47,9 +47,9 @@
     \vspace{0.6cm}
     {\large German, Jarrion, William, and Henry\par}
     \vspace{2cm}
-    {\Large\textbf{Date:} December 10, 2026\par}
+    {\Large\textbf{Date:} December 13, 2026\par}
     \vfill
-    {\normalsize Version 1.0\par}
+    {\normalsize Version 3.0\par}
 \end{titlepage}
 
 %----------------------------------------------------------------
@@ -72,13 +72,26 @@
 \toprule
 \textbf{Version} & \textbf{Description of What Was Added} & \textbf{Date Added} \\
 \midrule
-1.0 & Initial release of the document. Describes the design of the first working
+1.0 & Snapshot 1: Initial release of the document. Describes the design of the first working
       version of the application: a single-page, client-side web form built from
       \texttt{index.html}, \texttt{style.css}, and \texttt{script.js}, with input
       validation and an automatically calculated average score. Includes the
       Introduction, System Architecture, User Interface (with a proposed database
-      design for future persistence), Glossary, and References sections. &
+      design for future persistence), Glossary, and References sections. Evaluations
+      are not saved, and there is no login. &
       December 10, 2026 \\
+2.0 & Snapshot 2: Saves evaluations in browser storage when Calculate Score is
+      clicked, adds an employee-specific
+      most-recent-score display, and \texttt{history.html} for the current quarter
+      and previous three quarters. Data is stored per browser and is not shared or
+      secure. &
+      December 13, 2026 \\
+3.0 & Snapshot 3: Adds the prototype \texttt{login.html} flow and client-side
+      role-based views. Administrators can evaluate and select employees; German,
+      Jarrion, William, and Henry see their own scores and comments. Comments are saved with evaluations, and
+      unauthenticated direct page access redirects to sign-in. Passwords are not
+      validated, and browser-stored data can be read or changed by anyone. &
+      December 13, 2026 \\
 \bottomrule
 \end{tabularx}
 \caption{Document version history}
@@ -538,7 +551,7 @@ UI    & User Interface \\
 
 \begin{enumerate}[label={[\arabic*]}]
     \item Group 7, \emph{Software Requirements Specification: Quarterly Employee
-          Evaluation Application}, Version 1.0, December 10, 2026.
+          Evaluation Application}, Version 3.0, December 13, 2026.
     \item IEEE, \emph{IEEE Standard for Information Technology---Systems Design---Software
           Design Descriptions}, IEEE Std 1016-2009.
     \item MDN Web Docs, ``HTML: HyperText Markup Language.''

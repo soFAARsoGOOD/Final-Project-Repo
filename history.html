@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarterly Score History</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+    <script>requireSignedInUser();</script>
+</head>
+<body>
+    <main class="app">
+        <h1>Quarterly Score History</h1>
+
+        <div class="top-fields">
+            <div class="field" id="employeeField">
+                <label for="historyEmployee">Employee:</label>
+                <select id="historyEmployee">
+                    <option value="German">German</option>
+                    <option value="Jarrion">Jarrion</option>
+                    <option value="William">William</option>
+                    <option value="Henry">Henry</option>
+                </select>
+            </div>
+        </div>
+
+        <nav class="page-nav" aria-label="Employee pages">
+            <a href="index.html" id="evaluationLink">Back to evaluations</a>
+            <button type="button" class="logout">Sign out</button>
+        </nav>
+
+        <h2 id="historyTitle">Last 4 Quarters</h2>
+        <p class="history-summary" id="historySummary"></p>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Quarter</th>
+                    <th>Evaluation Date</th>
+                    <th>Score</th>
+                    <th>Comments</th>
+                </tr>
+            </thead>
+            <tbody id="historyRows"></tbody>
+        </table>
+    </main>
+    <script src="history.js"></script>
+</body>
+</html>

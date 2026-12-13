@@ -15,7 +15,7 @@
 \title{Software Requirements Specification\\[0.5em]
 \large Quarterly Employee Evaluation Application}
 \author{Group 7}
-\date{December 10, 2026}
+\date{December 13, 2026}
 
 \begin{document}
 
@@ -33,9 +33,9 @@
     \vspace{0.6cm}
     {\large German, Jarrion, William, and Henry\par}
     \vspace{2cm}
-    {\Large\textbf{Date:} December 10, 2026\par}
+    {\Large\textbf{Date:} December 13, 2026\par}
     \vfill
-    {\normalsize Version 1.0\par}
+    {\normalsize Version 3.0\par}
 \end{titlepage}
 
 %----------------------------------------------------------------
@@ -58,12 +58,27 @@
 \toprule
 \textbf{Version} & \textbf{Description of What Was Added} & \textbf{Date Added} \\
 \midrule
-1.0 & Initial release of the document. Describes the first working version of the
+1.0 & Snapshot 1: Initial release of the document. Describes the first working version of the
       application: employee, quarter, and date selection; ten evaluation categories
       scored from 1 to 5; a comments field; and an automatically calculated overall
       average score. Includes the Introduction, External Interface Requirements,
-      Legal and Ethical Considerations, and Glossary sections. &
+      Legal and Ethical Considerations, and Glossary sections. Evaluations are not
+      saved, and there is no login. &
       December 10, 2026 \\
+2.0 & Snapshot 2: Evaluations are saved in browser storage when Calculate Score is
+      clicked. Selecting
+      an employee shows their most recent score, and \texttt{history.html} displays
+      scores for the current quarter and previous three quarters. Storage is
+      per-browser and is not shared or secure. &
+      December 13, 2026 \\
+3.0 & Snapshot 3: Adds a prototype \texttt{login.html} sign-in and client-side role
+      views. Administrators can access the evaluation form and employee selector;
+      German, Jarrion, William, and Henry each see their own scores and comments.
+      Comments are saved with
+      evaluations, and direct page access without a sign-in redirects to login.
+      Passwords are not validated, and browser-stored data can be read or changed
+      by anyone. &
+      December 13, 2026 \\
 \bottomrule
 \end{tabularx}
 \caption{Document version history}
