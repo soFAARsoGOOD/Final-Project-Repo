@@ -32,10 +32,14 @@ shared with other users or synchronized to a server.
 
 ## Documentation
 
-- [Design Specification](./docs/User_Manual/Design_Specification.md)
+- [User Manual (LaTeX)](./docs/User_Manual/User_Manual.tex)
+- [Design Specification (LaTeX)](./docs/User_Manual/Design_Specification.tex)
+- [Design Specification (Markdown)](./docs/User_Manual/Design_Specification.md)
 - [Software Design Document (SDD)](./docs/Software_Design_Document/group7_SDD.tex)
 - [Software Requirements Specification (SRS)](./docs/Software_Requirement_Specification/group7_SRS.tex)
+- [Snapshot Objectives](./docs/Snapshot_Objectives/Snapshot_Objectives.tex)
 - [Workflow Diagrams](./docs/User_Manual/Group7_Workflow_Diagrams.pdf)
+- [TestRail Reports](./TestRail/)
 
 ## Project Management
 
