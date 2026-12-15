@@ -1,0 +1,138 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{longtable,booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{secnumdepth}{0}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\emergencystretch=3em
+\title{Snapshot Objectives\\[0.4em]\large Quarterly Employee Evaluation Application}
+\author{Group 7 -- CS3338}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\section{Snapshot 1 --- Start
+objective}\label{snapshot-1-start-objective}
+
+\textbf{Goal:} Establish the base evaluation application and its initial
+requirements and design.
+
+\begin{itemize}
+\tightlist
+\item
+  Build a static evaluation form using HTML, CSS, and JavaScript.
+\item
+  Allow selection of a sample employee, quarter, and evaluation date.
+\item
+  Provide ten performance criteria, input validation for scores from 1
+  to 5, and an arithmetic average displayed to two decimal places.
+\item
+  Establish the initial SDD and SRS and identify future persistence
+  needs.
+\end{itemize}
+
+\textbf{Reflection:} The first working version provided the form and
+score calculation. It did not save evaluations or provide sign-in.
+
+\section{Snapshot 2 --- First
+checkpoint}\label{snapshot-2-first-checkpoint}
+
+\textbf{Goal:} Extend the form with saved evaluations and quarterly
+score history.
+
+\begin{itemize}
+\tightlist
+\item
+  Save evaluations in browser storage when Calculate Score is selected.
+\item
+  Display the selected employee's most recently saved score.
+\item
+  Add a history page for the current quarter and previous three
+  quarters.
+\item
+  Update project documentation and test employee selection, date and
+  quarter selection, score validation, calculation, saving, and history.
+\end{itemize}
+
+\textbf{Reflection:} Browser-local persistence and history were added.
+Records remained local to one browser and were not secure or shared. The
+Snapshot 2 TestRail run recorded 20 passed cases out of 20.
+
+\section{Snapshot 3 --- Second
+checkpoint}\label{snapshot-3-second-checkpoint}
+
+\textbf{Goal:} Add prototype sign-in and role-specific navigation.
+
+\begin{itemize}
+\tightlist
+\item
+  Add a sign-in page and route administrators to the evaluation form and
+  recognized employees to their own history page.
+\item
+  Permit administrators to select employees and record scores and
+  comments.
+\item
+  Save comments with evaluations and redirect unsigned-in users to the
+  sign-in page.
+\item
+  Update the SDD, SRS, design specification and test coverage for the
+  new behavior.
+\end{itemize}
+
+\textbf{Reflection:} The prototype sign-in and role-specific views were
+implemented. Passwords are not validated and browser-side role checks
+are not real security. Snapshot 3 testing recorded 25 passed cases and 2
+untested cases, out of 27.
+
+\section{Snapshot 4 --- Final
+checkpoint}\label{snapshot-4-final-checkpoint}
+
+\textbf{Goal:} Complete final validation, documentation, and
+presentation of the classroom prototype.
+
+\begin{itemize}
+\tightlist
+\item
+  Complete outstanding test cases and review the final test results.
+\item
+  Finalize project documentation, Jira tracking, and the recorded
+  presentation.
+\item
+  Identify production improvements that are outside the scope of the
+  browser-only prototype.
+\end{itemize}
+
+\textbf{Reflection:} The final TestRail run labeled Snapshot 4 recorded
+27 passed cases out of 27, with zero failures, blocked cases or untested
+cases. The documented application implementation remains Snapshot 3;
+Snapshot 4 is the final testing and delivery checkpoint, not evidence of
+a new application feature release.
+
+\textbf{Future work:} Replace prototype sign-in with server-side
+authentication and server-enforced authorization. Add a backend API
+using HTTPS and a relational database for protected, centrally managed
+evaluation records. These are proposed improvements, not current
+functionality.
+
+\section{Source references}\label{source-references}
+
+\begin{itemize}
+\tightlist
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/Software_Design_Document/group7_SDD.tex}{Software
+  Design Document} --- version history and future architecture.
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/Software_Requirement_Specification/group7_SRS.tex}{Software
+  Requirements Specification} --- version history.
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/tree/main/TestRail}{TestRail
+  reports} --- final testing evidence.
+\end{itemize}
+
+\end{document}

@@ -9,3 +9,16 @@ docs/Software_Design_Document/*
 **/README*
 !/README*
 !/docs/README.md
+# Allow required LaTeX documents
+!/docs/User_Manual/
+/docs/User_Manual/*
+!/docs/User_Manual/User_Manual.tex
+!/docs/User_Manual/Design_Specification.tex
+
+# Ignore Mac system files
+.DS_Store
+
+# Ignore LaTeX temporary files
+*.aux
+*.out
+*.synctex.gz

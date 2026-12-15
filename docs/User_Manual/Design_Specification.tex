@@ -1,0 +1,285 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{secnumdepth}{0}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\emergencystretch=3em
+\title{Design Specification\\[0.4em]\large Quarterly Employee Evaluation Application}
+\author{Group 7 -- CS3338}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\section{1. Purpose}\label{purpose}
+
+The application is a browser-based prototype for recording quarterly
+employee evaluations. An administrator can calculate and save an
+evaluation. An employee can view the score and comments associated with
+their account for the current and previous three quarters.
+
+\section{2. Scope and users}\label{scope-and-users}
+
+\subsection{Administrator}\label{administrator}
+
+\begin{itemize}
+\tightlist
+\item
+  Opens the evaluation form.
+\item
+  Selects an employee, quarter, and evaluation date.
+\item
+  Enters a score from 1 to 5 for each evaluation criterion.
+\item
+  Enters optional comments and calculates the average score.
+\item
+  Opens the history page and selects an employee to review quarterly
+  results.
+\end{itemize}
+
+\subsection{Employee}\label{employee}
+
+\begin{itemize}
+\tightlist
+\item
+  Signs in using the employee's name as the username.
+\item
+  Views quarterly scores and comments associated with that employee.
+\item
+  Cannot select another employee in the normal page interface.
+\end{itemize}
+
+\subsection{Prototype limitation}\label{prototype-limitation}
+
+Sign-in and role routing are implemented entirely in client-side
+JavaScript. Passwords are not checked, and browser storage can be read
+or changed by the user. Page redirects and hidden controls are interface
+behavior, not security boundaries. This prototype must not be used for
+real authentication or confidential personnel data.
+
+\section{3. Application structure}\label{application-structure}
+
+The application is static HTML, CSS, and JavaScript; it has no server,
+API, database, build system, or external runtime dependencies.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Responsibility
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{login.html} / \texttt{login.js} & Collect a username and
+non-empty password, then route the prototype user by role. \\
+\texttt{auth.js} & Store the current prototype user in
+\texttt{sessionStorage}, check page roles, and sign out. \\
+\texttt{index.html} / \texttt{script.js} & Render the administrator
+evaluation form, calculate scores, and save records. \\
+\texttt{history.html} / \texttt{history.js} & Render the last four
+quarters for an administrator-selected employee or the signed-in
+employee. \\
+\texttt{style.css} & Shared layout, form, table, and responsive
+styles. \\
+\end{longtable}
+
+\section{Runtime and deployment
+dependencies}\label{runtime-and-deployment-dependencies}
+
+The current prototype uses standard HTML, CSS, JavaScript, and the
+browser's native Web Storage APIs (\texttt{localStorage} and
+\texttt{sessionStorage}). No external JavaScript libraries, frameworks,
+package manager, database, or build dependencies are required. A
+Docker-hosted version would require only a static web server image (for
+example, Nginx) to serve the existing HTML, CSS, and JavaScript files;
+the browser would continue to execute the application. This is a
+proposed hosting option, not an implemented container deployment.
+
+\section{4. Main flows}\label{main-flows}
+
+\subsection{Sign-in}\label{sign-in}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The user enters \texttt{admin} or an employee name as the username and
+  a non-empty password.
+\item
+  The prototype assigns the administrator role to \texttt{admin};
+  recognized employee names receive the employee role.
+\item
+  The current username and role are written to \texttt{sessionStorage}.
+\item
+  Administrators are routed to the evaluation page. Employees are routed
+  to the history page.
+\item
+  Signing out clears the session value and returns to the sign-in page.
+\end{enumerate}
+
+Passwords are not validated or retained. This flow demonstrates the
+intended navigation only.
+
+\subsection{Evaluation}\label{evaluation}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The administrator selects an employee, quarter, and date.
+\item
+  Each criterion must have a numeric value from 1 through 5.
+\item
+  The application calculates the arithmetic mean and displays it to two
+  decimal places.
+\item
+  The record, including comments and a save timestamp, is appended to
+  browser \texttt{localStorage}.
+\item
+  The selected employee's most recently saved score is refreshed on the
+  form.
+\end{enumerate}
+
+\subsection{History}\label{history}
+
+The history page computes the current quarter from the browser's local
+date and shows it along with the prior three quarters. For each quarter,
+it displays the latest saved matching record, its evaluation date,
+score, and comments. Empty quarters are shown with a no-evaluation
+message.
+
+\section{5. Data design}\label{data-design}
+
+\subsection{Evaluation record}\label{evaluation-record}
+
+Records are JSON objects stored in the \texttt{employeeQuarterlyScores}
+localStorage array:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{employee} & string & Employee name selected on the evaluation
+form. \\
+\texttt{quarter} & string & Quarter identifier (\texttt{Q1} through
+\texttt{Q4}). \\
+\texttt{year} & number & Year taken from the evaluation date. \\
+\texttt{evaluatedOn} & string & Evaluation date in \texttt{YYYY-MM-DD}
+form. \\
+\texttt{score} & number & Arithmetic mean of the criteria scores. \\
+\texttt{comments} & string & Trimmed comments entered by the
+administrator. \\
+\texttt{savedAt} & string & ISO timestamp used to determine the latest
+saved record. \\
+\end{longtable}
+
+Older records without a \texttt{comments} field display ``No comment
+provided.''
+
+\subsection{Prototype session}\label{prototype-session}
+
+\texttt{sessionStorage} stores the current prototype user's username and
+role under \texttt{employeeScoreDemoUser}. This data controls
+client-side page routing only; it is not an authentication credential.
+
+\section{6. Evaluation criteria}\label{evaluation-criteria}
+
+The evaluation form includes ten criteria:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Positive Attitude
+\item
+  Productive Teamwork
+\item
+  Professional Language \& Demeanor
+\item
+  Calm Under Pressure
+\item
+  Sense of Urgency
+\item
+  Accuracy of Work
+\item
+  Effective Communication
+\item
+  Productivity
+\item
+  Quality of Work
+\item
+  Dependability
+\end{enumerate}
+
+Each criterion is scored from 1 to 5. The displayed overall score is the
+sum of valid criterion scores divided by the number of criteria, rounded
+for display to two decimal places.
+
+\section{7. Data handling and security
+limitations}\label{data-handling-and-security-limitations}
+
+\begin{itemize}
+\tightlist
+\item
+  Evaluation records are stored in browser \texttt{localStorage}, not on
+  a server.
+\item
+  Anyone with access to the browser profile can inspect, modify, or
+  remove records.
+\item
+  Client-side role checks can be bypassed and do not provide
+  authorization.
+\item
+  The password field does not verify the supplied password.
+\item
+  Data is not encrypted, backed up, synchronized, or centrally managed.
+\item
+  Moving beyond a classroom/demo prototype requires server-side
+  authentication, server-enforced authorization, protected storage, and
+  an appropriate deployment environment.
+\end{itemize}
+
+\section{8. Constraints and
+assumptions}\label{constraints-and-assumptions}
+
+\begin{itemize}
+\tightlist
+\item
+  The application is intended to run in a modern browser with JavaScript
+  enabled.
+\item
+  The evaluation date determines the record's year; the quarter is
+  selected separately on the form.
+\item
+  History is based on the browser's current date and displays four
+  calendar quarters, including the current quarter.
+\item
+  Users on different browsers or devices do not share stored
+  evaluations.
+\end{itemize}
+
+\end{document}

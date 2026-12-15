@@ -1,0 +1,151 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{longtable,booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{secnumdepth}{0}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\emergencystretch=3em
+\title{User Manual\\[0.4em]\large Quarterly Employee Evaluation Application}
+\author{Group 7 -- CS3338}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+This manual describes the Quarterly Employee Evaluation App. The app
+lets an administrator record employee evaluations and lets each employee
+view their own quarterly score history and comments.
+
+\section{Objectives and goals}\label{objectives-and-goals}
+
+\begin{itemize}
+\tightlist
+\item
+  Provide a consistent quarterly employee evaluation form with ten
+  performance criteria scored from 1 to 5.
+\item
+  Calculate an overall average score, record comments, and retain
+  quarterly evaluation history in the browser.
+\item
+  Demonstrate administrator and employee views: administrators enter
+  evaluations, and employees view their own scores in the normal
+  interface.
+\item
+  Support consistent evaluation and feedback without requiring a server
+  for the classroom prototype.
+\end{itemize}
+
+\section{Download or access}\label{download-or-access}
+
+Open the
+\href{https://github.com/soFAARsoGOOD/Final-Project-Repo}{GitHub
+repository}. Use \textbf{Code \textgreater{} Download ZIP}, extract the
+archive, and open \texttt{login.html} in a modern browser.
+
+\section{Run the app}\label{run-the-app}
+
+Open \texttt{login.html} in a modern browser. This is a static,
+browser-only prototype and does not require a build step or package
+installation.
+
+The prototype accepts \texttt{admin} as the administrator username and
+the employee names shown in the evaluation dropdown as employee
+usernames. A non-empty password is required by the form, but passwords
+are not validated. This is not real authentication; do not enter real
+credentials or use the app to protect confidential employee information.
+
+\section{Administrator workflow}\label{administrator-workflow}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Sign in with username \texttt{admin} and a non-empty demonstration
+  password.
+\item
+  Select the employee, quarter, and evaluation date.
+\item
+  Enter a score from 1 to 5 for each of the ten criteria and optionally
+  enter comments.
+\item
+  Click Calculate Score to calculate and save the evaluation.
+\item
+  Select View quarterly score history to review saved evaluations, or
+  Sign out to return to sign-in.
+\end{enumerate}
+
+\section{Employee workflow}\label{employee-workflow}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Sign in with a recognized sample employee name and a non-empty
+  demonstration password.
+\item
+  Review the score and comments for the current and previous three
+  quarters.
+\item
+  Sign out when finished.
+\end{enumerate}
+
+\section{Main files}\label{main-files}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{login.html}, \texttt{login.js}, \texttt{auth.js} --- prototype
+  sign-in and role-based page routing.
+\item
+  \texttt{index.html}, \texttt{script.js} --- evaluation form, average
+  score calculation, and saving.
+\item
+  \texttt{history.html}, \texttt{history.js} --- quarterly score and
+  comment history.
+\item
+  \texttt{style.css} --- shared page styles.
+\end{itemize}
+
+\section{Data behavior}\label{data-behavior}
+
+Evaluations are stored in the browser's \texttt{localStorage} under
+\texttt{employeeQuarterlyScores}. Each record includes the employee,
+quarter, year, evaluation date, calculated score, comments, and save
+timestamp. The most recent four quarters are shown in the history view.
+Data is local to the browser and is not shared with other users or
+synchronized to a server.
+
+\section{Documentation}\label{documentation}
+
+\begin{itemize}
+\tightlist
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/User_Manual/Design_Specification.md}{Design
+  Specification}
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/Software_Design_Document/group7_SDD.tex}{Software
+  Design Document (SDD)}
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/Software_Requirement_Specification/group7_SRS.tex}{Software
+  Requirements Specification (SRS)}
+\item
+  \href{https://github.com/soFAARsoGOOD/Final-Project-Repo/blob/main/docs/User_Manual/Group7_Workflow_Diagrams.pdf}{Workflow
+  Diagrams}
+\end{itemize}
+
+\section{Project Management}\label{project-management}
+
+\href{https://calstatela-group-7.atlassian.net/jira/software/projects/QEA/boards/71}{Jira
+Board -- Quarterly Evaluation App}
+
+\section{Final Project Presentation}\label{final-project-presentation}
+
+\href{https://youtu.be/VRcGy_gaFW0}{Watch our final project presentation
+on YouTube}
+
+\end{document}
