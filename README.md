@@ -32,9 +32,15 @@ shared with other users or synchronized to a server.
 
 ## Documentation
 
-- [Design specification](./Design_Specification.md) describes the current app
-  structure, behavior, data model, and limitations.
-- The [formal Software Design Document](./Software_Design_Document/SDD_final.docx)
-  contains the project's existing design-document deliverable.
-- The [formal Software Requirements Specification](./Software_Requirement_Specification/SRS_final.docx)
-  contains the project's existing requirements-document deliverable.
+- [Design Specification](./docs/User_Manual/Design_Specification.md)
+- [Software Design Document (SDD)](./docs/Software_Design_Document/group7_SDD.tex)
+- [Software Requirements Specification (SRS)](./docs/Software_Requirement_Specification/group7_SRS.tex)
+- [Workflow Diagrams](./docs/User_Manual/Group7_Workflow_Diagrams.pdf)
+
+## Project Management
+
+[Jira Board – Quarterly Evaluation App](https://calstatela-group-7.atlassian.net/jira/software/projects/QEA/boards/71)
+
+## Final Project Presentation
+
+[Watch our final project presentation on YouTube](https://youtu.be/VRcGy_gaFW0)
